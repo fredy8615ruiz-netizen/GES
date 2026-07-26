@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G.E.S. · Sistema Interno</title>
+<style>
+  :root{
+    --navy-deep:#081222;
+    --navy-primary:#0F2A52;
+    --navy-mid:#153B6E;
+    --blue-accent:#2C7BE5;
+    --gold:#C9A227;
+    --white:#FFFFFF;
+    --gray-100:#F3F6FA;
+    --gray-300:#DCE3EC;
+    --gray-600:#5B6B7E;
+    --gray-800:#1B2739;
+    --danger:#D64545;
+    --radius-badge:10px 10px 10px 0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;
+    background:var(--navy-deep);
+    color:var(--gray-100);
+    min-height:100vh;
+  }
+  .mono{font-family:"Consolas","Courier New",monospace; letter-spacing:.04em;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  ::-webkit-scrollbar{width:10px; height:10px;}
+  ::-webkit-scrollbar-track{background:var(--navy-deep);}
+  ::-webkit-scrollbar-thumb{background:var(--navy-mid); border-radius:6px;}
+
+  /* ===== LAYOUT ===== */
+  .app{display:grid; grid-template-columns:250px 1fr; min-height:100vh;}
+
+  /* ===== SIDEBAR ===== */
+  .sidebar{
+    background:linear-gradient(180deg, #081222 0%, #0A182E 100%);
+    border-right:1px solid rgba(201,162,39,.18);
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .side-brand{display:flex; align-items:center; gap:12px; padding:22px 20px; border-bottom:1px solid rgba(201,162,39,.14);}
+  .side-brand .mark{
+    width:42px; height:42px; border-radius:50%; background:var(--navy-primary); border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center; font-family:"Consolas",monospace; font-weight:700; color:var(--gold); font-size:13px; flex:none;
+  }
+  .side-brand .b1{font-family:"Arial Narrow",Arial,sans-serif; font-weight:900; font-size:15px; letter-spacing:.03em; text-transform:uppercase; color:var(--white);}
+  .side-brand .b2{font-size:9px; letter-spacing:.18em; color:var(--gold); font-family:"Consolas",monospace;}
+
+  nav.side-nav{padding:14px 10px; display:flex; flex-direction:column; gap:2px; flex:1;}
+  .side-link{
+    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:8px;
+    color:var(--gray-300); font-size:13.5px; text-decoration:none; border:1px solid transparent;
+    background:transparent; width:100%; text-align:left;
+  }
+  .side-link svg{width:18px; height:18px; flex:none; opacity:.85;}
+  .side-link:hover{background:rgba(255,255,255,.04); color:var(--white);}
+  .side-link.active{background:rgba(201,162,39,.12); border-color:rgba(201,162,39,.4); color:var(--gold); font-weight:700;}
+  .side-link .count{
+    margin-left:auto; font-family:"Consolas",monospace; font-size:10.5px; background:rgba(255,255,255,.08);
+    color:var(--gray-300); padding:2px 7px; border-radius:20px; min-width:20px; text-align:center;
+  }
+  .side-link.active .count{background:var(--gold); color:var(--navy-deep);}
+
+  .side-foot{padding:16px 20px; border-top:1px solid rgba(201,162,39,.14); font-size:10.5px; color:var(--gray-600); line-height:1.6;}
+  .side-foot b{color:var(--gray-300);}
+
+  /* ===== TOPBAR ===== */
+  main.content{display:flex; flex-direction:column; min-width:0;}
+  .topbar{
+    display:flex; align-items:center; gap:16px; padding:20px 30px; border-bottom:1px solid rgba(255,255,255,.06);
+    background:rgba(255,255,255,.015); position:sticky; top:0; z-index:5; backdrop-filter:blur(6px);
+  }
+  .hamburger{display:none; background:none; border:1px solid rgba(255,255,255,.2); border-radius:8px; color:var(--white); width:38px; height:38px; align-items:center; justify-content:center; flex:none;}
+  .topbar h1{font-family:"Arial Narrow",Arial,sans-serif; font-size:22px; letter-spacing:.02em; color:var(--white); text-transform:uppercase;}
+  .topbar .eyebrow{display:block; font-size:10px; letter-spacing:.2em; color:var(--gold); font-family:"Consolas",monospace; text-transform:uppercase; margin-bottom:2px;}
+  .search-box{
+    margin-left:auto; display:flex; align-items:center; gap:8px; background:var(--navy-primary);
+    border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:9px 12px; width:240px;
+  }
+  .search-box svg{width:16px; height:16px; color:var(--gray-600); flex:none;}
+  .search-box input{background:none; border:none; outline:none; color:var(--white); font-size:13px; width:100%;}
+  .search-box input::placeholder{color:var(--gray-600);}
+  .btn-new{
+    background:var(--gold); color:var(--navy-deep); border:none; padding:10px 18px; border-radius:var(--radius-badge);
+    font-weight:800; font-size:13px; letter-spacing:.02em; display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .btn-new:hover{background:#DDB735;}
+  .btn-new svg{width:15px; height:15px;}
+
+  /* ===== VIEW AREA ===== */
+  .view{padding:26px 30px 60px; flex:1;}
+  .card{
+    background:var(--navy-primary); border:1px solid rgba(255,255,255,.06); border-radius:14px; overflow:hidden;
+  }
+  .card-head{padding:16px 20px; border-bottom:1px solid rgba(255,255,255,.06); display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .card-head p{font-size:12.5px; color:var(--gray-600);}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  thead th{
+    text-align:left; font-family:"Consolas",monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--gray-600); padding:12px 20px; border-bottom:1px solid rgba(255,255,255,.08); white-space:nowrap;
+  }
+  tbody td{padding:13px 20px; border-bottom:1px solid rgba(255,255,255,.045); color:var(--gray-300); vertical-align:top;}
+  tbody tr:hover{background:rgba(255,255,255,.02);}
+  tbody tr:last-child td{border-bottom:none;}
+  td.code, .code-pill{font-family:"Consolas",monospace; color:var(--gold); font-size:12px; font-weight:700;}
+  .cell-main{color:var(--white); font-weight:700;}
+  .cell-sub{color:var(--gray-600); font-size:11.5px; margin-top:2px;}
+  .row-actions{display:flex; gap:8px; justify-content:flex-end;}
+  .icon-btn{
+    width:30px; height:30px; border-radius:7px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.03);
+    display:flex; align-items:center; justify-content:center; color:var(--gray-300); flex:none;
+  }
+  .icon-btn svg{width:14px; height:14px;}
+  .icon-btn:hover{border-color:var(--blue-accent); color:var(--blue-accent);}
+  .icon-btn.danger:hover{border-color:var(--danger); color:var(--danger);}
+
+  .empty-state{padding:60px 30px; text-align:center; color:var(--gray-600);}
+  .empty-state svg{width:44px; height:44px; margin:0 auto 14px; color:rgba(201,162,39,.5);}
+  .empty-state h3{color:var(--white); font-size:15px; margin-bottom:6px;}
+  .empty-state p{font-size:13px; margin-bottom:18px;}
+  .empty-state button{
+    background:transparent; border:1px solid var(--gold); color:var(--gold); padding:9px 16px; border-radius:var(--radius-badge); font-size:13px; font-weight:700;
+  }
+  .loading-state{padding:60px 30px; text-align:center; color:var(--gray-600); font-size:13px; font-family:"Consolas",monospace;}
+
+  /* ===== DASHBOARD ===== */
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;}
+  .kpi-card{
+    background:var(--navy-primary); border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:18px;
+    display:flex; align-items:center; gap:14px; text-align:left; cursor:pointer; transition:border-color .15s;
+  }
+  .kpi-card:hover{border-color:rgba(201,162,39,.5);}
+  .kpi-card .ic{
+    width:42px; height:42px; border-radius:10px; background:rgba(44,123,229,.14); color:var(--blue-accent);
+    display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .kpi-card .ic svg{width:20px; height:20px;}
+  .kpi-card .num{font-size:24px; font-weight:900; color:var(--white); line-height:1;}
+  .kpi-card .lbl{font-size:11.5px; color:var(--gray-600); margin-top:4px;}
+  .dash-note{
+    background:rgba(44,123,229,.08); border:1px solid rgba(44,123,229,.25); border-radius:12px; padding:16px 18px;
+    font-size:12.5px; color:var(--gray-300); line-height:1.6; margin-bottom:24px;
+  }
+  .dash-note b{color:var(--white);}
+
+  .venc-badge{display:inline-block; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; margin-left:8px; white-space:nowrap; font-family:"Consolas",monospace;}
+  .venc-badge.ok{background:rgba(44,123,229,.15); color:var(--blue-accent);}
+  .venc-badge.soon{background:rgba(201,162,39,.2); color:var(--gold);}
+  .venc-badge.exp{background:rgba(214,69,69,.2); color:var(--danger);}
+
+  .alert-box{
+    background:rgba(214,69,69,.08); border:1px solid rgba(214,69,69,.3); border-radius:12px; padding:16px 18px; margin-bottom:24px;
+  }
+  .alert-box .alert-title{display:flex; align-items:center; gap:8px; color:var(--white); font-weight:800; font-size:13.5px; margin-bottom:10px;}
+  .alert-box .alert-title svg{width:17px; height:17px; color:var(--danger);}
+  .alert-list{display:flex; flex-direction:column; gap:2px;}
+  .alert-row{
+    display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; background:transparent; border:none; width:100%; text-align:left;
+  }
+  .alert-row:hover{background:rgba(255,255,255,.04);}
+  .alert-row .nm{color:var(--gray-300); font-size:13px; flex:1;}
+  .alert-row .nm b{color:var(--white);}
+
+  .section-label{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--gray-600); font-family:"Consolas",monospace; margin:0 0 12px;}
+  .export-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:26px;}
+  .export-btn{
+    background:var(--navy-primary); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:18px 14px;
+    display:flex; flex-direction:column; align-items:center; gap:9px; color:var(--white); font-size:12.5px; font-weight:700; text-align:center;
+  }
+  .export-btn:hover{border-color:var(--gold);}
+  .export-btn .ic{width:38px; height:38px; border-radius:10px; background:rgba(201,162,39,.14); color:var(--gold); display:flex; align-items:center; justify-content:center;}
+  .export-btn .ic svg{width:19px; height:19px;}
+  .export-btn .sub{font-weight:400; color:var(--gray-600); font-size:10.5px;}
+  @media(max-width:760px){ .export-grid{grid-template-columns:repeat(2,1fr);} }
+
+  /* ===== PERFIL ===== */
+  .profile-back{
+    display:inline-flex; align-items:center; gap:8px; background:none; border:none; color:var(--gray-300);
+    font-size:12.5px; margin-bottom:16px; padding:6px 0;
+  }
+  .profile-back svg{width:14px; height:14px;}
+  .profile-back:hover{color:var(--gold);}
+  .profile-head{display:flex; align-items:center; gap:16px; margin-bottom:18px; flex-wrap:wrap;}
+  .profile-avatar{
+    width:56px; height:56px; border-radius:50%; background:var(--navy-mid); border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center; font-family:"Consolas",monospace; font-weight:800; color:var(--gold); font-size:18px; flex:none;
+  }
+  .profile-head h2{color:var(--white); font-size:19px; font-family:"Arial Narrow",Arial,sans-serif; text-transform:uppercase;}
+  .profile-head .sub{color:var(--gray-600); font-size:12px; margin-top:3px;}
+  .profile-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px;}
+  .pf-field{background:var(--navy-primary); border:1px solid rgba(255,255,255,.06); border-radius:10px; padding:12px 14px;}
+  .pf-field .lbl{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-600); font-family:"Consolas",monospace; margin-bottom:5px;}
+  .pf-field .val{color:var(--white); font-size:14px; font-weight:600;}
+  .profile-section-title{font-size:13px; color:var(--white); font-weight:800; margin:26px 0 12px; display:flex; align-items:center; gap:8px;}
+  .profile-section-title .tot{margin-left:auto; font-family:"Consolas",monospace; color:var(--gold); font-size:13px;}
+  @media(max-width:760px){ .profile-grid{grid-template-columns:1fr 1fr;} }
+  @media(max-width:480px){ .profile-grid{grid-template-columns:1fr;} }
+
+  /* ===== MODAL ===== */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(3,8,17,.72); backdrop-filter:blur(3px); display:none;
+    align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--navy-primary); border:1px solid rgba(201,162,39,.25); border-radius:14px; width:100%; max-width:480px;
+    max-height:90vh; overflow-y:auto; box-shadow:0 30px 70px rgba(0,0,0,.5);
+  }
+  .modal-head{padding:20px 24px; border-bottom:1px solid rgba(255,255,255,.07); display:flex; align-items:center; justify-content:space-between;}
+  .modal-head h2{font-size:16px; color:var(--white); font-family:"Arial Narrow",Arial,sans-serif; text-transform:uppercase; letter-spacing:.02em;}
+  .modal-head .code-pill{font-size:11px;}
+  .modal-close{background:none; border:none; color:var(--gray-600); width:30px; height:30px; border-radius:7px;}
+  .modal-close:hover{color:var(--white); background:rgba(255,255,255,.06);}
+  .modal-body{padding:22px 24px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--gray-600); margin-bottom:7px; font-family:"Consolas",monospace;}
+  .field input, .field select, .field textarea{
+    width:100%; background:var(--navy-deep); border:1px solid rgba(255,255,255,.12); border-radius:8px;
+    padding:10px 12px; color:var(--white); font-size:13.5px; font-family:inherit; outline:none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--blue-accent);}
+  .field textarea{resize:vertical; min-height:70px;}
+  .field-hint{font-size:11px; color:var(--gray-600); margin-top:5px;}
+  .modal-foot{padding:18px 24px; border-top:1px solid rgba(255,255,255,.07); display:flex; justify-content:flex-end; gap:10px;}
+  .btn-secondary{background:transparent; border:1px solid rgba(255,255,255,.16); color:var(--gray-300); padding:10px 18px; border-radius:var(--radius-badge); font-size:13px; font-weight:700;}
+  .btn-secondary:hover{border-color:rgba(255,255,255,.35); color:var(--white);}
+  .btn-primary{background:var(--gold); color:var(--navy-deep); border:none; padding:10px 20px; border-radius:var(--radius-badge); font-size:13px; font-weight:800;}
+  .btn-primary:hover{background:#DDB735;}
+
+  /* confirm delete */
+  .confirm-box p{color:var(--gray-300); font-size:13.5px; line-height:1.6;}
+  .confirm-box b{color:var(--white);}
+
+  /* toast */
+  #toast-wrap{position:fixed; bottom:22px; right:22px; z-index:200; display:flex; flex-direction:column; gap:10px;}
+  .toast{
+    background:var(--navy-primary); border:1px solid rgba(201,162,39,.35); color:var(--white); padding:13px 18px;
+    border-radius:var(--radius-badge); font-size:13px; box-shadow:0 12px 30px rgba(0,0,0,.4); display:flex; align-items:center; gap:10px;
+    animation:toastIn .25s ease;
+  }
+  .toast svg{width:16px; height:16px; color:var(--gold); flex:none;}
+  .toast.danger{border-color:rgba(214,69,69,.4);}
+  .toast.danger svg{color:var(--danger);}
+  @keyframes toastIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+  @media(max-width:960px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{
+      position:fixed; left:0; top:0; bottom:0; width:250px; z-index:60; transform:translateX(-100%); transition:transform .2s ease;
+      box-shadow:20px 0 40px rgba(0,0,0,.4);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .hamburger{display:flex;}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .search-box{width:150px;}
+  }
+  @media(max-width:640px){
+    .topbar{padding:16px;}
+    .topbar h1{font-size:17px;}
+    .view{padding:18px 14px 50px;}
+    .kpi-grid{grid-template-columns:1fr 1fr;}
+    thead{display:none;}
+    table, tbody, tr, td{display:block; width:100%;}
+    tbody tr{border-bottom:1px solid rgba(255,255,255,.08); padding:12px 16px;}
+    tbody td{border:none; padding:4px 0;}
+    tbody td[data-label]:before{content:attr(data-label); display:block; font-family:"Consolas",monospace; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--gray-600); margin-bottom:2px;}
+    .row-actions{justify-content:flex-start; margin-top:8px;}
+  }
+  .sidebar-scrim{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:50; display:none;}
+  .sidebar-scrim.open{display:block;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar-scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <div class="mark">GES</div>
+      <div>
+        <div class="b1">Grupo Eagle</div>
+        <div class="b2">SISTEMA INTERNO</div>
+      </div>
+    </div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <b>Almacenamiento:</b> los datos se guardan de forma privada en tu cuenta.<br>
+      No son visibles para otros usuarios ni se sincronizan con la web pública.<br><br>
+      <button id="seedLink" style="background:none; border:none; color:var(--gold); font-family:inherit; font-size:10.5px; padding:0; text-decoration:underline; cursor:pointer;">Cargar datos de ejemplo</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Abrir menú">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div>
+        <span class="eyebrow" id="viewEyebrow">Panel</span>
+        <h1 id="viewTitle">Resumen general</h1>
+      </div>
+      <div class="search-box" id="searchWrap" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input type="text" id="searchInput" placeholder="Buscar...">
+      </div>
+      <button class="btn-new" id="btnNew" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+        <span id="btnNewLabel">Nuevo</span>
+      </button>
+    </div>
+
+    <div class="view" id="view">
+      <div class="loading-state">Cargando información del sistema...</div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Nuevo registro</h2>
+      <button class="modal-close" id="modalClose">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn-secondary" id="modalCancel">Cancelar</button>
+      <button class="btn-primary" id="modalSave">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head"><h2>Eliminar registro</h2></div>
+    <div class="modal-body confirm-box" id="confirmBody"></div>
+    <div class="modal-foot">
+      <button class="btn-secondary" id="confirmCancel">Cancelar</button>
+      <button class="btn-primary" id="confirmDelete" style="background:var(--danger); color:#fff;">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* =========================================================
+   ICONOS (mismo estilo trazo 1.8 usado en la web)
+========================================================= */
+const ICONS = {
+  dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>',
+  empleados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-4 4-6 7-6s5.8 2 7 6"/></svg>',
+  clientes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="3"/><path d="M2 19c.8-3.4 3.2-5 7-5s6.2 1.6 7 5"/><circle cx="18" cy="9" r="2.4"/><path d="M17 14.3c2.6.3 4 1.8 4.6 4.7"/></svg>',
+  servicios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+  inventario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13V21"/></svg>',
+  planilla: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M2.5 10h19"/><path d="M6 14h4"/></svg>',
+  turnos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  incidentes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a5 5 0 015 5c0 5 2 6 2 7H5c0-1 2-2 2-7a5 5 0 015-5z"/><path d="M10 19a2 2 0 004 0"/></svg>',
+  mantenimientos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-2.4 2.6-2.6z"/></svg>',
+  pagos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6" fill="var(--navy-primary)"/></svg>',
+  view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M4 19h16"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+  empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 12h18"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>',
+};
+
+/* =========================================================
+   CONFIGURACIÓN DE MÓDULOS
+========================================================= */
+const MODULES = {
+  empleados: {
+    label:'Empleados', singular:'empleado', prefix:'EMP', icon:'empleados', hasProfile:true,
+    fields:[
+      {key:'nombre', label:'Nombre completo', type:'text', required:true},
+      {key:'identidad', label:'N.º de identidad', type:'text', required:true},
+      {key:'telefono', label:'Teléfono', type:'text', required:true},
+      {key:'correo', label:'Correo electrónico', type:'text', required:false},
+      {key:'direccion', label:'Dirección', type:'text', required:false},
+      {key:'fecha_nacimiento', label:'Fecha de nacimiento', type:'date', required:false},
+      {key:'cargo', label:'Cargo', type:'text', required:true},
+      {key:'fecha_ingreso', label:'Fecha de ingreso', type:'date', required:true},
+      {key:'sueldo', label:'Sueldo base', type:'number', money:true, required:true},
+      {key:'estado', label:'Estado', type:'choice', options:['Activo','Inactivo'], default:'Activo', required:true},
+    ],
+    columns:['nombre','cargo','telefono','fecha_ingreso','estado','sueldo']
+  },
+  clientes: {
+    label:'Clientes', singular:'cliente', prefix:'CLI', icon:'clientes', hasProfile:true,
+    fields:[
+      {key:'nombre', label:'Nombre del cliente', type:'text', required:true},
+      {key:'identidad_rtn', label:'Identidad / RTN', type:'text', required:false},
+      {key:'telefono', label:'Teléfono', type:'text', required:true},
+      {key:'correo', label:'Correo electrónico', type:'text', required:false},
+      {key:'direccion', label:'Dirección', type:'text', required:true},
+      {key:'servicio', label:'Servicio contratado', type:'select', ref:'servicios', required:true},
+      {key:'fecha_ingreso', label:'Cliente desde', type:'date', required:true},
+      {key:'fecha_vencimiento', label:'Vencimiento del servicio', type:'date', required:true},
+      {key:'estado', label:'Estado', type:'choice', options:['Activo','Inactivo'], default:'Activo', required:true},
+    ],
+    columns:['nombre','telefono','servicio','fecha_vencimiento','estado']
+  },
+  pagos_clientes: {
+    label:'Pagos de clientes', singular:'pago de cliente', prefix:'PAG', icon:'pagos',
+    fields:[
+      {key:'cliente', label:'Cliente', type:'select', ref:'clientes', required:true},
+      {key:'fecha', label:'Fecha de pago', type:'date', required:true},
+      {key:'monto', label:'Monto', type:'number', money:true, required:true},
+      {key:'concepto', label:'Concepto', type:'text', required:true},
+    ],
+    columns:['cliente','fecha','monto','concepto']
+  },
+  servicios: {
+    label:'Servicios', singular:'servicio', prefix:'SRV', icon:'servicios',
+    fields:[
+      {key:'nombre', label:'Nombre del servicio', type:'text', required:true},
+      {key:'descripcion', label:'Descripción', type:'textarea', required:true},
+      {key:'costo', label:'Costo', type:'number', money:true, required:true},
+    ],
+    columns:['nombre','descripcion','costo']
+  },
+  inventario: {
+    label:'Inventario', singular:'artículo', prefix:'INV', icon:'inventario',
+    fields:[
+      {key:'nombre', label:'Nombre del equipo', type:'text', required:true},
+      {key:'tipo', label:'Tipo de bien', type:'choice', required:true,
+        options:['Cámara de seguridad','Radio de comunicación','Arma / equipo táctico','Uniforme','Vehículo','Herramienta','Mobiliario','Otro']},
+      {key:'cantidad', label:'Cantidad disponible', type:'number', required:true},
+      {key:'detalle', label:'Detalle del equipo', type:'textarea', required:true},
+      {key:'asignado_empleado', label:'Asignado a empleado (opcional)', type:'select', ref:'empleados', required:false},
+      {key:'asignado_local', label:'Asignado a local / sede (opcional)', type:'text', required:false},
+      {key:'estado', label:'Estado', type:'choice', options:['Disponible','Asignado','En mantenimiento','Dado de baja'], default:'Disponible', required:true},
+    ],
+    columns:['nombre','tipo','cantidad','estado','asignado_empleado','asignado_local']
+  },
+  planilla: {
+    label:'Planilla', singular:'pago', prefix:'PLA', icon:'planilla',
+    fields:[
+      {key:'empleado', label:'Empleado', type:'select', ref:'empleados', required:true},
+      {key:'fecha', label:'Fecha de pago', type:'date', required:true},
+      {key:'monto', label:'Monto', type:'number', money:true, required:true},
+    ],
+    columns:['empleado','fecha','monto']
+  },
+  turnos: {
+    label:'Turnos', singular:'turno', prefix:'TUR', icon:'turnos',
+    fields:[
+      {key:'empleado', label:'Empleado asignado', type:'select', ref:'empleados', required:true},
+      {key:'entrada', label:'Hora de entrada', type:'time', required:true},
+      {key:'salida', label:'Hora de salida', type:'time', required:true},
+      {key:'ubicacion', label:'Ubicación', type:'text', required:true},
+    ],
+    columns:['empleado','entrada','salida','ubicacion']
+  },
+  incidentes: {
+    label:'Incidentes', singular:'incidente', prefix:'INC', icon:'incidentes',
+    fields:[
+      {key:'fecha', label:'Fecha', type:'date', required:true},
+      {key:'descripcion', label:'Descripción del incidente', type:'textarea', required:true},
+      {key:'cliente', label:'Cliente asociado', type:'select', ref:'clientes', required:true},
+    ],
+    columns:['fecha','descripcion','cliente']
+  },
+  mantenimientos: {
+    label:'Mantenimientos', singular:'mantenimiento', prefix:'MAN', icon:'mantenimientos',
+    fields:[
+      {key:'servicio', label:'Servicio programado', type:'select', ref:'servicios', required:true},
+      {key:'equipo', label:'Equipo involucrado', type:'select', ref:'inventario', required:true},
+      {key:'fecha', label:'Fecha', type:'date', required:true},
+      {key:'tecnico', label:'Técnico responsable', type:'select', ref:'empleados', required:true},
+    ],
+    columns:['servicio','equipo','fecha','tecnico']
+  },
+};
+const MODULE_ORDER = ['empleados','clientes','pagos_clientes','servicios','inventario','planilla','turnos','incidentes','mantenimientos'];
+
+/* =========================================================
+   ESTADO
+========================================================= */
+let DATA = {};
+let currentModule = null; // null = dashboard
+let profileOpen = null;   // {module, id} when viewing a profile screen
+let searchTerm = '';
+let editingId = null;
+let deleteTarget = null;
+let storageBroken = false;
+
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const target = new Date(dateStr+'T00:00:00');
+  if(isNaN(target.getTime())) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.round((target-today)/86400000);
+}
+function vencimientoBadge(dateStr){
+  const d = daysUntil(dateStr);
+  if(d===null) return '';
+  if(d<0) return `<span class="venc-badge exp">Vencido hace ${Math.abs(d)}d</span>`;
+  if(d<=7) return `<span class="venc-badge soon">Vence en ${d}d</span>`;
+  return `<span class="venc-badge ok">Vigente</span>`;
+}
+function computeExpiringClients(){
+  return (DATA.clientes||[])
+    .map(c=>({rec:c, d:daysUntil(c.fecha_vencimiento)}))
+    .filter(x=>x.d!==null && x.d<=7)
+    .sort((a,b)=>a.d-b.d);
+}
+
+/* =========================================================
+   UTILIDADES
+========================================================= */
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtMoney(n){
+  const v = Number(n)||0;
+  return 'L ' + v.toLocaleString('es-HN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtDate(d){
+  if(!d) return '—';
+  const [y,m,day] = d.split('-');
+  if(!y||!m||!day) return d;
+  return `${day}/${m}/${y}`;
+}
+function nextCode(moduleKey){
+  const prefix = MODULES[moduleKey].prefix;
+  const list = DATA[moduleKey] || [];
+  let max = 0;
+  list.forEach(r=>{
+    const m = /(\d+)$/.exec(r.codigo||'');
+    if(m) max = Math.max(max, parseInt(m[1],10));
+  });
+  return `${prefix}-${String(max+1).padStart(3,'0')}`;
+}
+function findByCode(moduleKey, codigo){
+  return (DATA[moduleKey]||[]).find(r=>r.codigo===codigo) || null;
+}
+function refLabel(moduleKey, codigo){
+  const rec = findByCode(moduleKey, codigo);
+  if(!rec) return codigo ? `⚠ ${escapeHtml(codigo)} (no encontrado)` : '—';
+  return escapeHtml(rec.nombre);
+}
+function showToast(msg, isDanger){
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (isDanger ? ' danger' : '');
+  el.innerHTML = (isDanger ? ICONS.trash : ICONS.check) + `<span>${escapeHtml(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+
+/* =========================================================
+   ALMACENAMIENTO PERSISTENTE
+========================================================= */
+async function loadAll(){
+  for(const key of MODULE_ORDER){
+    try{
+      const res = await window.storage.get('ges:'+key);
+      DATA[key] = res ? JSON.parse(res.value) : [];
+    }catch(e){
+      DATA[key] = [];
+    }
+  }
+}
+async function persist(moduleKey){
+  try{
+    const res = await window.storage.set('ges:'+moduleKey, JSON.stringify(DATA[moduleKey]));
+    if(!res){ storageBroken = true; showToast('No se pudo guardar. Intenta de nuevo.', true); }
+  }catch(e){
+    storageBroken = true;
+    showToast('Error de almacenamiento al guardar.', true);
+  }
+}
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+function renderSidebar(){
+  const nav = document.getElementById('sideNav');
+  let html = `
+    <button class="side-link ${currentModule===null?'active':''}" data-nav="dashboard">
+      ${ICONS.dashboard}<span>Resumen</span>
+    </button>
+    <div style="height:1px; background:rgba(255,255,255,.08); margin:10px 4px;"></div>
+  `;
+  MODULE_ORDER.forEach(key=>{
+    const mod = MODULES[key];
+    const count = (DATA[key]||[]).length;
+    html += `
+      <button class="side-link ${currentModule===key?'active':''}" data-nav="${key}">
+        ${ICONS[mod.icon]}<span>${mod.label}</span><span class="count">${count}</span>
+      </button>`;
+  });
+  nav.innerHTML = html;
+  nav.querySelectorAll('[data-nav]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.getAttribute('data-nav');
+      navigateTo(key==='dashboard' ? null : key);
+      closeSidebarMobile();
+    });
+  });
+}
+
+function navigateTo(moduleKey){
+  currentModule = moduleKey;
+  profileOpen = null;
+  searchTerm = '';
+  document.getElementById('searchInput').value = '';
+  renderSidebar();
+  renderTopbar();
+  renderView();
+}
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+function renderTopbar(){
+  const eyebrow = document.getElementById('viewEyebrow');
+  const title = document.getElementById('viewTitle');
+  const searchWrap = document.getElementById('searchWrap');
+  const btnNew = document.getElementById('btnNew');
+  const btnNewLabel = document.getElementById('btnNewLabel');
+
+  if(profileOpen){
+    const mod = MODULES[profileOpen.module];
+    const record = (DATA[profileOpen.module]||[]).find(r=>r.id===profileOpen.id);
+    eyebrow.textContent = 'Perfil de ' + mod.singular;
+    title.textContent = record ? record.nombre : mod.label;
+    searchWrap.style.display = 'none';
+    btnNew.style.display = 'none';
+  }else if(currentModule===null){
+    eyebrow.textContent = 'Panel';
+    title.textContent = 'Resumen general';
+    searchWrap.style.display = 'none';
+    btnNew.style.display = 'none';
+  }else{
+    const mod = MODULES[currentModule];
+    eyebrow.textContent = 'Módulo';
+    title.textContent = mod.label;
+    searchWrap.style.display = 'flex';
+    btnNew.style.display = 'flex';
+    btnNewLabel.textContent = 'Nuevo ' + mod.singular;
+  }
+}
+
+/* =========================================================
+   VISTA: DASHBOARD
+========================================================= */
+function renderDashboard(){
+  const view = document.getElementById('view');
+  let cards = '';
+  MODULE_ORDER.forEach(key=>{
+    const mod = MODULES[key];
+    const count = (DATA[key]||[]).length;
+    cards += `
+      <button class="kpi-card" data-nav="${key}">
+        <div class="ic">${ICONS[mod.icon]}</div>
+        <div>
+          <div class="num">${count}</div>
+          <div class="lbl">${mod.label}</div>
+        </div>
+      </button>`;
+  });
+
+  const expiring = computeExpiringClients();
+  let alertHtml = '';
+  if(expiring.length){
+    const shown = expiring.slice(0,6);
+    alertHtml = `
+      <div class="alert-box">
+        <div class="alert-title">${ICONS.incidentes}<span>${expiring.length} servicio${expiring.length===1?'':'s'} de cliente vencido${expiring.length===1?'':'s'} o por vencer</span></div>
+        <div class="alert-list">
+          ${shown.map(x=>`
+            <button class="alert-row" data-alert="${x.rec.id}">
+              <span class="nm"><b>${escapeHtml(x.rec.nombre)}</b> · ${escapeHtml(x.rec.codigo)}</span>
+              ${vencimientoBadge(x.rec.fecha_vencimiento)}
+            </button>`).join('')}
+          ${expiring.length>6 ? `<div style="font-size:11.5px; color:var(--gray-600); padding:6px 10px;">+ ${expiring.length-6} más — revisa el módulo de Clientes</div>` : ''}
+        </div>
+      </div>`;
+  }
+
+  view.innerHTML = `
+    <div class="dash-note">
+      <b>Grupo Eagle Security — Sistema Interno.</b> Administra empleados, clientes, servicios, inventario, planilla, turnos, incidentes y mantenimientos desde un solo lugar. Selecciona un módulo para ver, agregar, editar o eliminar registros.
+    </div>
+    ${alertHtml}
+    <p class="section-label">Módulos</p>
+    <div class="kpi-grid">${cards}</div>
+    <p class="section-label">Exportar a Excel</p>
+    <div class="export-grid">
+      <button class="export-btn" id="expEmpleados"><div class="ic">${ICONS.download}</div><span>Empleados</span><span class="sub">.xlsx</span></button>
+      <button class="export-btn" id="expClientes"><div class="ic">${ICONS.download}</div><span>Clientes</span><span class="sub">.xlsx</span></button>
+      <button class="export-btn" id="expHistoriales"><div class="ic">${ICONS.download}</div><span>Historiales</span><span class="sub">planilla · pagos · turnos · incidentes · mantenimientos</span></button>
+      <button class="export-btn" id="expInventario"><div class="ic">${ICONS.download}</div><span>Inventario</span><span class="sub">.xlsx</span></button>
+    </div>
+  `;
+  view.querySelectorAll('[data-nav]').forEach(btn=>{
+    btn.addEventListener('click', ()=> navigateTo(btn.getAttribute('data-nav')));
+  });
+  view.querySelectorAll('[data-alert]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openProfile('clientes', btn.getAttribute('data-alert')));
+  });
+  document.getElementById('expEmpleados').addEventListener('click', exportEmpleados);
+  document.getElementById('expClientes').addEventListener('click', exportClientes);
+  document.getElementById('expHistoriales').addEventListener('click', exportHistoriales);
+  document.getElementById('expInventario').addEventListener('click', exportInventario);
+}
+
+/* =========================================================
+   VISTA: TABLA DE MÓDULO
+========================================================= */
+function cellValue(mod, field, record){
+  const raw = record[field.key];
+  if(field.type==='select') return refLabel(field.ref, raw);
+  if(field.money) return fmtMoney(raw);
+  if(field.key==='fecha_vencimiento') return fmtDate(raw) + vencimientoBadge(raw);
+  if(field.type==='date') return fmtDate(raw);
+  return raw ? escapeHtml(raw) : '—';
+}
+
+function renderModuleView(){
+  const mod = MODULES[currentModule];
+  const view = document.getElementById('view');
+  let list = DATA[currentModule] || [];
+
+  if(searchTerm){
+    const q = searchTerm.toLowerCase();
+    list = list.filter(r=>{
+      if((r.codigo||'').toLowerCase().includes(q)) return true;
+      return mod.fields.some(f=>{
+        let v = r[f.key];
+        if(f.type==='select') v = findByCode(f.ref, v)?.nombre || '';
+        return String(v||'').toLowerCase().includes(q);
+      });
+    });
+  }
+
+  if(!list.length){
+    view.innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          ${ICONS.empty}
+          <h3>${searchTerm ? 'Sin resultados' : `Aún no hay ${mod.label.toLowerCase()}`}</h3>
+          <p>${searchTerm ? 'Prueba con otro término de búsqueda.' : `Agrega el primer registro de ${mod.singular}.`}</p>
+          ${searchTerm ? '' : `<button data-open-new>+ Nuevo ${mod.singular}</button>`}
+        </div>
+      </div>`;
+    const b = view.querySelector('[data-open-new]');
+    if(b) b.addEventListener('click', ()=>openModal(null));
+    return;
+  }
+
+  const headCols = ['Código', ...mod.columns.map(c=> mod.fields.find(f=>f.key===c).label)];
+  let rows = '';
+  list.slice().reverse().forEach(rec=>{
+    let tds = `<td class="code" data-label="Código">${escapeHtml(rec.codigo)}</td>`;
+    mod.columns.forEach(c=>{
+      const field = mod.fields.find(f=>f.key===c);
+      tds += `<td data-label="${escapeHtml(field.label)}">${cellValue(mod, field, rec)}</td>`;
+    });
+    tds += `<td data-label="Acciones">
+      <div class="row-actions">
+        ${mod.hasProfile ? `<button class="icon-btn" data-view="${rec.id}" title="Ver perfil">${ICONS.view}</button>` : ''}
+        <button class="icon-btn" data-edit="${rec.id}" title="Editar">${ICONS.edit}</button>
+        <button class="icon-btn danger" data-del="${rec.id}" title="Eliminar">${ICONS.trash}</button>
+      </div>
+    </td>`;
+    rows += `<tr>${tds}</tr>`;
+  });
+
+  view.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <p>${list.length} registro${list.length===1?'':'s'}${searchTerm ? ' encontrados' : ' en total'}</p>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr>${headCols.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}<th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+  view.querySelectorAll('[data-edit]').forEach(b=> b.addEventListener('click', ()=> openModal(b.getAttribute('data-edit'))));
+  view.querySelectorAll('[data-del]').forEach(b=> b.addEventListener('click', ()=> openConfirm(b.getAttribute('data-del'))));
+  view.querySelectorAll('[data-view]').forEach(b=> b.addEventListener('click', ()=> openProfile(currentModule, b.getAttribute('data-view'))));
+}
+
+function renderView(){
+  if(profileOpen){ renderProfileView(); }
+  else if(currentModule===null){ renderDashboard(); }
+  else{ renderModuleView(); }
+}
+
+/* =========================================================
+   VISTA: PERFIL (empleado / cliente)
+========================================================= */
+function openProfile(moduleKey, id){
+  profileOpen = {module:moduleKey, id};
+  renderTopbar();
+  renderView();
+}
+function closeProfile(){
+  profileOpen = null;
+  renderTopbar();
+  renderView();
+}
+
+function pfField(label, value, extraHtml){
+  return `<div class="pf-field"><div class="lbl">${escapeHtml(label)}</div><div class="val">${value || '—'}${extraHtml||''}</div></div>`;
+}
+
+function renderRelatedTable(title, rows, cols, totalLabel, totalValue){
+  if(!rows.length){
+    return `<div class="profile-section-title">${escapeHtml(title)}</div>
+      <div class="card"><div class="empty-state" style="padding:30px;">
+        ${ICONS.empty}<p style="margin:0;">Sin registros todavía.</p>
+      </div></div>`;
+  }
+  let head = cols.map(c=>`<th>${escapeHtml(c.label)}</th>`).join('');
+  let body = rows.map(r=>`<tr>${cols.map(c=>`<td data-label="${escapeHtml(c.label)}">${c.render(r)}</td>`).join('')}</tr>`).join('');
+  return `
+    <div class="profile-section-title">${escapeHtml(title)}${totalLabel?`<span class="tot">${escapeHtml(totalLabel)}: ${totalValue}</span>`:''}</div>
+    <div class="card"><div style="overflow-x:auto;"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+
+function renderProfileView(){
+  const {module:moduleKey, id} = profileOpen;
+  const mod = MODULES[moduleKey];
+  const record = (DATA[moduleKey]||[]).find(r=>r.id===id);
+  const view = document.getElementById('view');
+  if(!record){ closeProfile(); return; }
+
+  const initials = (record.nombre||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+  let fieldsHtml = '';
+  mod.fields.forEach(f=>{
+    if(f.key==='nombre') return; // ya está en el encabezado
+    let val;
+    if(f.type==='select') val = escapeHtml(refLabel(f.ref, record[f.key]));
+    else if(f.money) val = fmtMoney(record[f.key]);
+    else if(f.type==='date') val = fmtDate(record[f.key]);
+    else val = escapeHtml(record[f.key]);
+    const extra = f.key==='fecha_vencimiento' ? vencimientoBadge(record[f.key]) : '';
+    fieldsHtml += pfField(f.label, val, extra);
+  });
+
+  let relatedHtml = '';
+  if(moduleKey==='empleados'){
+    const pagos = (DATA.planilla||[]).filter(p=>p.empleado===record.codigo).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+    const totalSueldo = pagos.reduce((s,p)=>s+(Number(p.monto)||0),0);
+    relatedHtml += renderRelatedTable('Historial de pagos de planilla', pagos,
+      [{label:'Código', render:r=>`<span class="code mono">${escapeHtml(r.codigo)}</span>`},
+       {label:'Fecha', render:r=>fmtDate(r.fecha)},
+       {label:'Monto', render:r=>fmtMoney(r.monto)}],
+      'Total pagado', fmtMoney(totalSueldo));
+
+    const turnos = (DATA.turnos||[]).filter(t=>t.empleado===record.codigo);
+    relatedHtml += renderRelatedTable('Turnos asignados', turnos,
+      [{label:'Código', render:r=>`<span class="code mono">${escapeHtml(r.codigo)}</span>`},
+       {label:'Entrada', render:r=>escapeHtml(r.entrada)},
+       {label:'Salida', render:r=>escapeHtml(r.salida)},
+       {label:'Ubicación', render:r=>escapeHtml(r.ubicacion)}]);
+
+    const bienes = (DATA.inventario||[]).filter(i=>i.asignado_empleado===record.codigo);
+    relatedHtml += renderRelatedTable('Bienes asignados', bienes,
+      [{label:'Código', render:r=>`<span class="code mono">${escapeHtml(r.codigo)}</span>`},
+       {label:'Bien', render:r=>escapeHtml(r.nombre)},
+       {label:'Tipo', render:r=>escapeHtml(r.tipo)},
+       {label:'Estado', render:r=>escapeHtml(r.estado)}]);
+  }
+  if(moduleKey==='clientes'){
+    const pagos = (DATA.pagos_clientes||[]).filter(p=>p.cliente===record.codigo).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+    const totalPagado = pagos.reduce((s,p)=>s+(Number(p.monto)||0),0);
+    relatedHtml += renderRelatedTable('Historial de pagos / movimientos de compra', pagos,
+      [{label:'Código', render:r=>`<span class="code mono">${escapeHtml(r.codigo)}</span>`},
+       {label:'Fecha', render:r=>fmtDate(r.fecha)},
+       {label:'Concepto', render:r=>escapeHtml(r.concepto)},
+       {label:'Monto', render:r=>fmtMoney(r.monto)}],
+      'Total pagado', fmtMoney(totalPagado));
+
+    const incidentes = (DATA.incidentes||[]).filter(i=>i.cliente===record.codigo).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+    relatedHtml += renderRelatedTable('Incidentes reportados', incidentes,
+      [{label:'Código', render:r=>`<span class="code mono">${escapeHtml(r.codigo)}</span>`},
+       {label:'Fecha', render:r=>fmtDate(r.fecha)},
+       {label:'Descripción', render:r=>escapeHtml(r.descripcion)}]);
+  }
+
+  view.innerHTML = `
+    <button class="profile-back" id="pfBack">${ICONS.back}<span>Volver a ${mod.label}</span></button>
+    <div class="profile-head">
+      <div class="profile-avatar">${escapeHtml(initials)}</div>
+      <div>
+        <h2>${escapeHtml(record.nombre)}</h2>
+        <div class="sub"><span class="code mono">${escapeHtml(record.codigo)}</span> · ${mod.singular}</div>
+      </div>
+      <button class="btn-primary" id="pfEdit" style="margin-left:auto;">Editar ${mod.singular}</button>
+    </div>
+    <div class="profile-grid">${fieldsHtml}</div>
+    ${relatedHtml}
+  `;
+  document.getElementById('pfBack').addEventListener('click', closeProfile);
+  document.getElementById('pfEdit').addEventListener('click', ()=>{ currentModule = moduleKey; openModal(record.id); });
+}
+
+/* =========================================================
+   MODAL: CREAR / EDITAR
+========================================================= */
+function fieldInputHtml(field, value){
+  const val = value===undefined || value===null ? '' : value;
+  if(field.type==='select'){
+    const options = (DATA[field.ref]||[]).map(r=>
+      `<option value="${escapeHtml(r.codigo)}" ${r.codigo===val?'selected':''}>${escapeHtml(r.codigo)} · ${escapeHtml(r.nombre)}</option>`
+    ).join('');
+    const disabled = (DATA[field.ref]||[]).length===0 ? 'disabled' : '';
+    return `<select data-field="${field.key}" ${field.required?'required':''} ${disabled}>
+      <option value="">${(DATA[field.ref]||[]).length===0 ? 'No hay registros disponibles' : 'Selecciona una opción'}</option>
+      ${options}
+    </select>`;
+  }
+  if(field.type==='choice'){
+    const options = (field.options||[]).map(o=>
+      `<option value="${escapeHtml(o)}" ${o===val?'selected':''}>${escapeHtml(o)}</option>`
+    ).join('');
+    return `<select data-field="${field.key}" ${field.required?'required':''}>
+      <option value="">Selecciona una opción</option>
+      ${options}
+    </select>`;
+  }
+  if(field.type==='textarea'){
+    return `<textarea data-field="${field.key}" ${field.required?'required':''}>${escapeHtml(val)}</textarea>`;
+  }
+  if(field.type==='number'){
+    return `<input type="number" step="0.01" min="0" data-field="${field.key}" value="${escapeHtml(val)}" ${field.required?'required':''}>`;
+  }
+  if(field.type==='date' || field.type==='time'){
+    return `<input type="${field.type}" data-field="${field.key}" value="${escapeHtml(val)}" ${field.required?'required':''}>`;
+  }
+  return `<input type="text" data-field="${field.key}" value="${escapeHtml(val)}" ${field.required?'required':''}>`;
+}
+
+function openModal(id){
+  const mod = MODULES[currentModule];
+  editingId = id;
+  const record = id ? (DATA[currentModule]||[]).find(r=>r.id===id) : null;
+
+  document.getElementById('modalTitle').innerHTML = id
+    ? `Editar ${mod.singular} <span class="code-pill mono" style="margin-left:8px;">${escapeHtml(record.codigo)}</span>`
+    : `Nuevo ${mod.singular}`;
+
+  const emptyRefs = mod.fields.filter(f=>f.type==='select' && (DATA[f.ref]||[]).length===0);
+  let warn = '';
+  if(emptyRefs.length){
+    warn = `<div class="field-hint" style="color:var(--gold); margin-bottom:14px;">
+      Necesitas registrar primero ${emptyRefs.map(f=>MODULES[f.ref].label.toLowerCase()).join(', ')} para poder relacionarlos aquí.
+    </div>`;
+  }
+
+  let body = warn;
+  if(!id){
+    body += `<div class="field-hint" style="margin-bottom:16px;">Código asignado automáticamente: <b class="mono" style="color:var(--gold);">${nextCode(currentModule)}</b></div>`;
+  }
+  mod.fields.forEach(f=>{
+    const defaultVal = f.default!==undefined ? f.default : '';
+    body += `<div class="field"><label>${escapeHtml(f.label)}</label>${fieldInputHtml(f, record ? record[f.key] : defaultVal)}</div>`;
+  });
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+async function saveModal(){
+  const mod = MODULES[currentModule];
+  const inputs = document.querySelectorAll('#modalBody [data-field]');
+  const values = {};
+  let missing = [];
+  inputs.forEach(inp=>{
+    const key = inp.getAttribute('data-field');
+    values[key] = inp.value;
+    const field = mod.fields.find(f=>f.key===key);
+    if(field.required && !inp.value){ missing.push(field.label); }
+  });
+  if(missing.length){
+    showToast('Falta completar: ' + missing.join(', '), true);
+    return;
+  }
+
+  if(editingId){
+    const record = DATA[currentModule].find(r=>r.id===editingId);
+    Object.assign(record, values);
+    showToast(`${cap(mod.singular)} actualizado (${record.codigo})`);
+  }else{
+    const record = { id: crypto.randomUUID(), codigo: nextCode(currentModule), ...values };
+    DATA[currentModule].push(record);
+    showToast(`${cap(mod.singular)} agregado (${record.codigo})`);
+  }
+  await persist(currentModule);
+  closeModal();
+  renderSidebar();
+  renderTopbar();
+  renderView();
+}
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* =========================================================
+   ELIMINAR
+========================================================= */
+function openConfirm(id){
+  deleteTarget = id;
+  const mod = MODULES[currentModule];
+  const record = DATA[currentModule].find(r=>r.id===id);
+  document.getElementById('confirmBody').innerHTML =
+    `<p>¿Eliminar el registro <b class="mono">${escapeHtml(record.codigo)}</b> de ${mod.label.toLowerCase()}? Esta acción no se puede deshacer.</p>`;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm(){
+  document.getElementById('confirmOverlay').classList.remove('open');
+  deleteTarget = null;
+}
+async function doDelete(){
+  const mod = MODULES[currentModule];
+  const record = DATA[currentModule].find(r=>r.id===deleteTarget);
+  DATA[currentModule] = DATA[currentModule].filter(r=>r.id!==deleteTarget);
+  await persist(currentModule);
+  showToast(`${cap(mod.singular)} ${record.codigo} eliminado`, true);
+  closeConfirm();
+  renderSidebar();
+  renderModuleView();
+}
+
+/* =========================================================
+   SIDEBAR MÓVIL
+========================================================= */
+function openSidebarMobile(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('scrim').classList.add('open'); }
+function closeSidebarMobile(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('scrim').classList.remove('open'); }
+
+/* =========================================================
+   EXPORTAR A EXCEL
+========================================================= */
+function toRows(list, mapper){ return (list||[]).map(mapper); }
+function buildSheet(rows){
+  const safeRows = rows.length ? rows : [{ 'Info':'Sin registros todavía' }];
+  return XLSX.utils.json_to_sheet(safeRows);
+}
+function downloadWorkbook(filename, sheets){
+  if(typeof XLSX === 'undefined'){
+    showToast('No se pudo cargar el motor de Excel. Revisa tu conexión e intenta de nuevo.', true);
+    return;
+  }
+  const wb = XLSX.utils.book_new();
+  Object.entries(sheets).forEach(([name, rows])=>{
+    XLSX.utils.book_append_sheet(wb, buildSheet(rows), name.substring(0,31));
+  });
+  XLSX.writeFile(wb, filename);
+  showToast('Descarga generada: ' + filename);
+}
+function exportEmpleados(){
+  const rows = toRows(DATA.empleados, e=>({
+    'Código':e.codigo, 'Nombre':e.nombre, 'Identidad':e.identidad, 'Teléfono':e.telefono,
+    'Correo':e.correo, 'Dirección':e.direccion, 'Fecha de nacimiento':fmtDate(e.fecha_nacimiento),
+    'Cargo':e.cargo, 'Fecha de ingreso':fmtDate(e.fecha_ingreso), 'Sueldo base (L)':Number(e.sueldo)||0, 'Estado':e.estado
+  }));
+  downloadWorkbook('Empleados_GES.xlsx', {'Empleados':rows});
+}
+function exportClientes(){
+  const rows = toRows(DATA.clientes, c=>({
+    'Código':c.codigo, 'Nombre':c.nombre, 'Identidad/RTN':c.identidad_rtn, 'Teléfono':c.telefono,
+    'Correo':c.correo, 'Dirección':c.direccion, 'Servicio contratado':refLabel('servicios', c.servicio),
+    'Cliente desde':fmtDate(c.fecha_ingreso), 'Vencimiento del servicio':fmtDate(c.fecha_vencimiento), 'Estado':c.estado
+  }));
+  downloadWorkbook('Clientes_GES.xlsx', {'Clientes':rows});
+}
+function exportInventario(){
+  const rows = toRows(DATA.inventario, i=>({
+    'Código':i.codigo, 'Nombre':i.nombre, 'Tipo':i.tipo, 'Cantidad':Number(i.cantidad)||0, 'Detalle':i.detalle,
+    'Asignado a empleado': i.asignado_empleado ? refLabel('empleados', i.asignado_empleado) : '—',
+    'Asignado a local/sede': i.asignado_local || '—', 'Estado':i.estado
+  }));
+  downloadWorkbook('Inventario_GES.xlsx', {'Inventario':rows});
+}
+function exportHistoriales(){
+  const planilla = toRows(DATA.planilla, p=>({'Código':p.codigo,'Empleado':refLabel('empleados',p.empleado),'Fecha':fmtDate(p.fecha),'Monto (L)':Number(p.monto)||0}));
+  const pagos = toRows(DATA.pagos_clientes, p=>({'Código':p.codigo,'Cliente':refLabel('clientes',p.cliente),'Fecha':fmtDate(p.fecha),'Concepto':p.concepto,'Monto (L)':Number(p.monto)||0}));
+  const turnos = toRows(DATA.turnos, t=>({'Código':t.codigo,'Empleado':refLabel('empleados',t.empleado),'Entrada':t.entrada,'Salida':t.salida,'Ubicación':t.ubicacion}));
+  const incidentes = toRows(DATA.incidentes, i=>({'Código':i.codigo,'Fecha':fmtDate(i.fecha),'Descripción':i.descripcion,'Cliente':refLabel('clientes',i.cliente)}));
+  const mant = toRows(DATA.mantenimientos, m=>({'Código':m.codigo,'Servicio':refLabel('servicios',m.servicio),'Equipo':refLabel('inventario',m.equipo),'Fecha':fmtDate(m.fecha),'Técnico':refLabel('empleados',m.tecnico)}));
+  downloadWorkbook('Historiales_GES.xlsx', {
+    'Pagos planilla':planilla, 'Pagos clientes':pagos, 'Turnos':turnos, 'Incidentes':incidentes, 'Mantenimientos':mant
+  });
+}
+
+/* =========================================================
+   DATOS DE EJEMPLO
+========================================================= */
+function seedDemoData(){
+  DATA.servicios = []; DATA.empleados = []; DATA.clientes = []; DATA.pagos_clientes = [];
+  DATA.planilla = []; DATA.turnos = []; DATA.incidentes = []; DATA.inventario = []; DATA.mantenimientos = [];
+
+  const serviciosSeed = [
+    {nombre:'Monitoreo 24/7', descripcion:'Vigilancia remota con cámaras y central de monitoreo permanente.', costo:3500},
+    {nombre:'Guardia de seguridad física', descripcion:'Personal de seguridad asignado en sitio, armado o no armado.', costo:8000},
+    {nombre:'Instalación de CCTV', descripcion:'Instalación y configuración de sistemas de cámaras de vigilancia.', costo:6000},
+    {nombre:'Mantenimiento preventivo', descripcion:'Revisión y mantenimiento periódico de equipos de seguridad.', costo:1500},
+  ];
+  serviciosSeed.forEach(s=> DATA.servicios.push({id:crypto.randomUUID(), codigo:nextCode('servicios'), ...s}));
+
+  const empleadosSeed = [
+    {nombre:'Carlos Martínez', identidad:'0801-1990-01234', telefono:'504-9988-1122', correo:'carlos.martinez@grupoeagle.hn', direccion:'Col. Kennedy, Tegucigalpa', fecha_nacimiento:'1990-04-12', cargo:'Supervisor de turno', fecha_ingreso:'2022-03-10', sueldo:18000, estado:'Activo'},
+    {nombre:'Ana Rodríguez', identidad:'0801-1995-05678', telefono:'504-9911-2233', correo:'ana.rodriguez@grupoeagle.hn', direccion:'Col. Miraflores, Tegucigalpa', fecha_nacimiento:'1995-08-22', cargo:'Guardia de seguridad', fecha_ingreso:'2023-06-01', sueldo:12000, estado:'Activo'},
+    {nombre:'Luis Fernández', identidad:'0801-1992-09876', telefono:'504-9877-4455', correo:'luis.fernandez@grupoeagle.hn', direccion:'Col. Alameda, Tegucigalpa', fecha_nacimiento:'1992-01-30', cargo:'Guardia de seguridad', fecha_ingreso:'2024-01-15', sueldo:12000, estado:'Activo'},
+    {nombre:'Marta Gómez', identidad:'0801-1988-04321', telefono:'504-9955-6677', correo:'marta.gomez@grupoeagle.hn', direccion:'Res. Plaza, Comayagüela', fecha_nacimiento:'1988-11-05', cargo:'Técnico de instalación', fecha_ingreso:'2021-11-20', sueldo:14000, estado:'Activo'},
+    {nombre:'Jorge Ramírez', identidad:'0801-1997-07890', telefono:'504-9933-8899', correo:'jorge.ramirez@grupoeagle.hn', direccion:'Col. Palmira, Tegucigalpa', fecha_nacimiento:'1997-02-18', cargo:'Guardia de seguridad', fecha_ingreso:'2024-05-05', sueldo:12000, estado:'Activo'},
+  ];
+  empleadosSeed.forEach(e=> DATA.empleados.push({id:crypto.randomUUID(), codigo:nextCode('empleados'), ...e}));
+
+  const emp = k => DATA.empleados[k].codigo;
+  const srv = k => DATA.servicios[k].codigo;
+
+  const clientesSeed = [
+    {nombre:'Comercial El Progreso', identidad_rtn:'08019998001234', telefono:'504-2233-4455', correo:'contacto@elprogreso.hn', direccion:'Blvd. Morazán, Tegucigalpa', servicio:srv(1), fecha_ingreso:'2022-04-10', fecha_vencimiento:'2026-08-15', estado:'Activo'},
+    {nombre:'Residencial Las Colinas', identidad_rtn:'08019998002345', telefono:'504-2244-5566', correo:'admin@lascolinas.hn', direccion:'Res. Las Colinas, Tegucigalpa', servicio:srv(0), fecha_ingreso:'2023-01-05', fecha_vencimiento:'2026-07-30', estado:'Activo'},
+    {nombre:'Banco Atlántico Suc. Centro', identidad_rtn:'08019998003456', telefono:'504-2255-6677', correo:'seguridad@bancoatlantico.hn', direccion:'Av. Cervantes, Tegucigalpa', servicio:srv(1), fecha_ingreso:'2021-09-01', fecha_vencimiento:'2026-12-01', estado:'Activo'},
+    {nombre:'Farmacia San Rafael', identidad_rtn:'08019998004567', telefono:'504-2266-7788', correo:'gerencia@sanrafael.hn', direccion:'Col. San Rafael, Tegucigalpa', servicio:srv(0), fecha_ingreso:'2024-02-20', fecha_vencimiento:'2026-07-20', estado:'Activo'},
+    {nombre:'Colegio Bilingüe Horizontes', identidad_rtn:'08019998005678', telefono:'504-2277-8899', correo:'administracion@horizontes.edu.hn', direccion:'Col. Loarque, Tegucigalpa', servicio:srv(1), fecha_ingreso:'2023-08-15', fecha_vencimiento:'2026-09-10', estado:'Activo'},
+    {nombre:'Supermercado La Colonia', identidad_rtn:'08019998006789', telefono:'504-2288-9900', correo:'operaciones@lacolonia.hn', direccion:'Col. Hato de Enmedio, Tegucigalpa', servicio:srv(0), fecha_ingreso:'2022-12-01', fecha_vencimiento:'2026-08-01', estado:'Activo'},
+    {nombre:'Ferretería El Martillo', identidad_rtn:'08019998007890', telefono:'504-2299-0011', correo:'ventas@elmartillo.hn', direccion:'Barrio El Centro, Tegucigalpa', servicio:srv(2), fecha_ingreso:'2024-06-01', fecha_vencimiento:'2026-10-01', estado:'Activo'},
+    {nombre:'Clínica Dental Sonrisas', identidad_rtn:'08019998008901', telefono:'504-2200-1122', correo:'citas@sonrisas.hn', direccion:'Col. Tepeyac, Tegucigalpa', servicio:srv(1), fecha_ingreso:'2023-03-22', fecha_vencimiento:'2026-06-30', estado:'Inactivo'},
+    {nombre:'Hotel Real Tegucigalpa', identidad_rtn:'08019998009012', telefono:'504-2211-2233', correo:'seguridad@hotelreal.hn', direccion:'Col. Palmira, Tegucigalpa', servicio:srv(1), fecha_ingreso:'2020-05-10', fecha_vencimiento:'2027-01-15', estado:'Activo'},
+    {nombre:'Restaurante Sabor Hondureño', identidad_rtn:'08019998010123', telefono:'504-2222-3344', correo:'info@saborhondureno.hn', direccion:'Col. Humuya, Tegucigalpa', servicio:srv(0), fecha_ingreso:'2024-09-01', fecha_vencimiento:'2026-07-28', estado:'Activo'},
+  ];
+  clientesSeed.forEach(c=> DATA.clientes.push({id:crypto.randomUUID(), codigo:nextCode('clientes'), ...c}));
+
+  const cli = k => DATA.clientes[k].codigo;
+
+  const pagosSeed = [
+    {cliente:cli(0), fecha:'2026-03-02', monto:6000, concepto:'Instalación de CCTV adicional'},
+    {cliente:cli(0), fecha:'2026-04-10', monto:8000, concepto:'Mensualidad guardia de seguridad - Abril'},
+    {cliente:cli(0), fecha:'2026-05-10', monto:8000, concepto:'Mensualidad guardia de seguridad - Mayo'},
+    {cliente:cli(0), fecha:'2026-06-10', monto:8000, concepto:'Mensualidad guardia de seguridad - Junio'},
+    {cliente:cli(0), fecha:'2026-07-10', monto:8000, concepto:'Mensualidad guardia de seguridad - Julio'},
+    {cliente:cli(1), fecha:'2026-06-30', monto:3500, concepto:'Mensualidad monitoreo 24/7 - Junio'},
+    {cliente:cli(1), fecha:'2026-07-01', monto:3500, concepto:'Mensualidad monitoreo 24/7 - Julio'},
+    {cliente:cli(2), fecha:'2026-06-01', monto:8000, concepto:'Mensualidad guardia de seguridad - Junio'},
+    {cliente:cli(2), fecha:'2026-07-01', monto:8000, concepto:'Mensualidad guardia de seguridad - Julio'},
+    {cliente:cli(3), fecha:'2026-06-20', monto:3500, concepto:'Mensualidad monitoreo 24/7 - Junio'},
+    {cliente:cli(4), fecha:'2026-06-15', monto:8000, concepto:'Mensualidad guardia de seguridad - Junio'},
+    {cliente:cli(4), fecha:'2026-07-15', monto:8000, concepto:'Mensualidad guardia de seguridad - Julio'},
+    {cliente:cli(5), fecha:'2026-07-01', monto:3500, concepto:'Mensualidad monitoreo 24/7 - Julio'},
+    {cliente:cli(6), fecha:'2026-06-01', monto:6000, concepto:'Instalación de CCTV'},
+    {cliente:cli(6), fecha:'2026-07-01', monto:1500, concepto:'Mantenimiento preventivo mensual'},
+    {cliente:cli(7), fecha:'2026-06-01', monto:8000, concepto:'Mensualidad guardia de seguridad - Junio (última antes de vencer)'},
+    {cliente:cli(8), fecha:'2026-05-15', monto:8000, concepto:'Mensualidad guardia de seguridad - Mayo'},
+    {cliente:cli(8), fecha:'2026-06-15', monto:8000, concepto:'Mensualidad guardia de seguridad - Junio'},
+    {cliente:cli(8), fecha:'2026-07-15', monto:8000, concepto:'Mensualidad guardia de seguridad - Julio'},
+    {cliente:cli(9), fecha:'2026-07-01', monto:3500, concepto:'Mensualidad monitoreo 24/7 - Julio'},
+  ];
+  pagosSeed.forEach(p=> DATA.pagos_clientes.push({id:crypto.randomUUID(), codigo:nextCode('pagos_clientes'), ...p}));
+
+  DATA.empleados.forEach(e=>{
+    ['2026-05-30','2026-06-30','2026-07-15'].forEach(fecha=>{
+      DATA.planilla.push({id:crypto.randomUUID(), codigo:nextCode('planilla'), empleado:e.codigo, fecha, monto:e.sueldo});
+    });
+  });
+
+  const turnosSeed = [
+    {empleado:emp(0), entrada:'06:00', salida:'14:00', ubicacion:'Comercial El Progreso'},
+    {empleado:emp(1), entrada:'14:00', salida:'22:00', ubicacion:'Banco Atlántico Suc. Centro'},
+    {empleado:emp(2), entrada:'22:00', salida:'06:00', ubicacion:'Hotel Real Tegucigalpa'},
+    {empleado:emp(4), entrada:'06:00', salida:'14:00', ubicacion:'Colegio Bilingüe Horizontes'},
+    {empleado:emp(1), entrada:'14:00', salida:'22:00', ubicacion:'Clínica Dental Sonrisas'},
+  ];
+  turnosSeed.forEach(t=> DATA.turnos.push({id:crypto.randomUUID(), codigo:nextCode('turnos'), ...t}));
+
+  const incidentesSeed = [
+    {fecha:'2026-05-18', descripcion:'Falso positivo de alarma por mascota en el local.', cliente:cli(1)},
+    {fecha:'2026-06-02', descripcion:'Intento de acceso no autorizado en horario nocturno; se notificó a la policía.', cliente:cli(2)},
+    {fecha:'2026-06-25', descripcion:'Cámara del perímetro sur reportó pérdida de señal por corte eléctrico.', cliente:cli(6)},
+    {fecha:'2026-07-05', descripcion:'Cliente reportó ausencia del guardia asignado por 20 minutos durante el cambio de turno.', cliente:cli(0)},
+  ];
+  incidentesSeed.forEach(i=> DATA.incidentes.push({id:crypto.randomUUID(), codigo:nextCode('incidentes'), ...i}));
+
+  const invTypes = [
+    {tipo:'Cámara de seguridad', items:['Cámara Domo IP 4K','Cámara Bullet Exterior','Cámara PTZ Motorizada','Cámara IR Visión Nocturna','Cámara Compacta Interior']},
+    {tipo:'Radio de comunicación', items:['Radio Motorola CP200','Radio Kenwood TK-3000','Radio Base VHF','Radio Portátil UHF','Radio Digital DMR']},
+    {tipo:'Arma / equipo táctico', items:['Bastón táctico retráctil','Chaleco antibalas nivel IIIA','Esposas de seguridad','Linterna táctica de alta potencia','Chaleco reflectivo de servicio']},
+    {tipo:'Uniforme', items:['Uniforme completo talla M','Uniforme completo talla L','Uniforme completo talla XL','Botas tácticas de seguridad','Gorra institucional G.E.S.']},
+    {tipo:'Vehículo', items:['Camioneta de patrullaje','Motocicleta de ronda diurna','Vehículo sedán administrativo','Camioneta de instalación','Motocicleta de ronda nocturna']},
+    {tipo:'Herramienta', items:['Kit de herramientas de instalación','Taladro inalámbrico','Multímetro digital','Escalera de aluminio 3m','Ponchadora de cables de red']},
+    {tipo:'Mobiliario', items:['Escritorio de recepción','Silla ergonómica de monitoreo','Archivador metálico','Mesa de sala de reuniones','Estante para equipos']},
+    {tipo:'Otro', items:['Extintor de incendios','Botiquín de primeros auxilios','Generador eléctrico portátil','Detector de metales manual','Kit de señalización vial']},
+  ];
+  const localesDemo = ['Oficina Central G.E.S.','Bodega Comayagüela','Comercial El Progreso','Banco Atlántico Suc. Centro','Hotel Real Tegucigalpa'];
+  const estadosCycle = ['Disponible','Asignado','En mantenimiento','Disponible','Asignado'];
+
+  invTypes.forEach(grp=>{
+    grp.items.forEach((nombre, idx)=>{
+      const estado = estadosCycle[idx % estadosCycle.length];
+      const asignEmp = (estado==='Asignado' && idx%2===0) ? emp(idx % DATA.empleados.length) : '';
+      const asignLocal = asignEmp ? '' : localesDemo[idx % localesDemo.length];
+      DATA.inventario.push({
+        id:crypto.randomUUID(), codigo:nextCode('inventario'),
+        nombre, tipo:grp.tipo, cantidad: 2 + (idx%4)*2,
+        detalle: `${nombre} — equipo de tipo ${grp.tipo.toLowerCase()} en operación.`,
+        asignado_empleado: asignEmp, asignado_local: asignLocal, estado
+      });
+    });
+  });
+
+  const camaraEjemplo = DATA.inventario.find(i=>i.tipo==='Cámara de seguridad');
+  const radioEjemplo = DATA.inventario.find(i=>i.tipo==='Radio de comunicación');
+  const mantSeed = [
+    {servicio:srv(3), equipo: camaraEjemplo?camaraEjemplo.codigo:'', fecha:'2026-07-02', tecnico:emp(3)},
+    {servicio:srv(2), equipo: radioEjemplo?radioEjemplo.codigo:'', fecha:'2026-07-18', tecnico:emp(3)},
+  ];
+  mantSeed.forEach(m=> DATA.mantenimientos.push({id:crypto.randomUUID(), codigo:nextCode('mantenimientos'), ...m}));
+}
+
+async function seedAndPersistAll(){
+  seedDemoData();
+  for(const key of MODULE_ORDER){ await persist(key); }
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+async function init(){
+  await loadAll();
+
+  const totalRecords = MODULE_ORDER.reduce((s,k)=> s + (DATA[k]||[]).length, 0);
+  if(totalRecords === 0){
+    await seedAndPersistAll();
+    showToast('Se cargaron datos de ejemplo para que explores el sistema.');
+  }
+
+  renderSidebar();
+  renderTopbar();
+  renderView();
+
+  document.getElementById('seedLink').addEventListener('click', async ()=>{
+    const ok = window.confirm('Esto reemplazará todos los datos actuales por datos de ejemplo. ¿Deseas continuar?');
+    if(!ok) return;
+    await seedAndPersistAll();
+    profileOpen = null;
+    navigateTo(null);
+    showToast('Datos de ejemplo cargados nuevamente.');
+  });
+
+  document.getElementById('hamburgerBtn').addEventListener('click', openSidebarMobile);
+  document.getElementById('scrim').addEventListener('click', closeSidebarMobile);
+
+  document.getElementById('btnNew').addEventListener('click', ()=> openModal(null));
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalSave').addEventListener('click', saveModal);
+  document.getElementById('modalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='modalOverlay') closeModal(); });
+
+  document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+  document.getElementById('confirmDelete').addEventListener('click', doDelete);
+  document.getElementById('confirmOverlay').addEventListener('click', (e)=>{ if(e.target.id==='confirmOverlay') closeConfirm(); });
+
+  document.getElementById('searchInput').addEventListener('input', (e)=>{
+    searchTerm = e.target.value;
+    renderModuleView();
+  });
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Escape'){ closeModal(); closeConfirm(); }
+  });
+}
+init();
+</script>
+</body>
+</html>
